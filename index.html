@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Image Framer</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1a1a1a, #3b3b98);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .upload-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h2 {
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    label {
+      display: inline-block;
+      padding: 12px 20px;
+      background: #6c63ff;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: 0.3s;
+    }
+
+    label:hover {
+      background: #5148ff;
+    }
+
+    #preview {
+      margin-top: 10px;
+      max-width: 100%;
+      border-radius: 12px;
+      display: none;
+    }
+
+    button {
+      background: #00d4ff;
+      border: none;
+      padding: 12px 24px;
+      color: #000;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #00aee0;
+    }
+
+    .loader {
+      margin: 20px auto;
+      border: 6px solid #ccc;
+      border-top: 6px solid #00d4ff;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #result {
+      margin-top: 20px;
+    }
+
+    #result img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+      display: none;
+    }
+
+    #downloadBtn {
+      display: none;
+      background: #00ff9d;
+      color: #000;
+      margin-top: 15px;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #ccc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="upload-box">
+    <h2>✨ AI Image Framer</h2>
+
+    <form id="uploadForm">
+      <label for="image">Choose an Image</label>
+      <input type="file" id="image" name="image" accept="image/*" required />
+      <br />
+      <img id="preview" src="#" alt="Preview" />
+      <br />
+      <button type="submit">Upload & Enhance</button>
+    </form>
+
+    <div class="loader" id="loader"></div>
+    <div id="status"></div>
+
+    <div id="result">
+      <img id="outputImage" alt="Enhanced Image" />
+      <button id="downloadBtn">⬇️ Download Image</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const imageInput = document.getElementById("image");
+    const preview = document.getElementById("preview");
+    const loader = document.getElementById("loader");
+    const result = document.getElementById("result");
+    const status = document.getElementById("status");
+    const outputImage = document.getElementById("outputImage");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    // Show image preview
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      }
+    });
+
+    // Handle image upload
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = imageInput.files[0];
+      if (!file) return alert("Please select an image first.");
+
+      loader.style.display = "block";
+      status.textContent = "🪄 Generating AI frame...";
+      outputImage.style.display = "none";
+      downloadBtn.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) throw new Error("Server error: " + response.status);
+
+        const blob = await response.blob();
+        const imgURL = URL.createObjectURL(blob);
+        outputImage.src = imgURL;
+        outputImage.style.display = "block";
+        downloadBtn.style.display = "inline-block";
+        downloadBtn.onclick = () => {
+          const link = document.createElement("a");
+          link.href = imgURL;
+          link.download = "ai_framed_image.jpg";
+          link.click();
+        };
+
+        status.textContent = "✅ Frame applied successfully!";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "❌ Error: " + err.message;
+      } finally {
+        loader.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>

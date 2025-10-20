@@ -1,0 +1,57 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ---- Virtual Environment ----
+venv311/
+venv314/
+
+env/
+.venv/
+ENV/
+venv.bak/
+
+# ---- IDE / Editor files ----
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs and temporary ----
+*.log
+*.tmp
+*.bak
+*.old
+
+# ---- Flask instance and uploads ----
+instance/
+uploads/
+__temp__/
+.cache/
+
+# ---- Environment variables ----
+.env
+.env.local
+.env.production
+.env.development
+
+# ---- Node or frontend stuff (if any) ----
+node_modules/
+npm-debug.log
+package-lock.json
+
+# ---- Pytest / coverage ----
+.coverage
+htmlcov/
+.tox/
